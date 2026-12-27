@@ -1,0 +1,23 @@
+# .github/workflows/finance-news.yml
+name: Daily Finance News to ntfy
+
+on:
+  schedule:
+    # 北京时间 6:37 触发，留出缓冲应对 GitHub 延迟
+    # 如果延迟严重，可再加一个 7:37 的备份，脚本内做去重
+    - cron: '37 22 * * *'
+  workflow_dispatch: {}
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests
+      - run: python finance_news_ntfy.py
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          NTFY_SERVER: https://ntfy.sh
